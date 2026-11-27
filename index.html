@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="UniNest LPU: find PGs, flats, hostels and rooms near Lovely Professional University.">
+<title>UniNest LPU | Rooms, PGs and flats near campus</title>
+<link rel="stylesheet" href="style.css">
+<!-- loaded in <head> on purpose: the saved light/dark theme is applied before the page paints -->
+<script src="script.js"></script>
+</head>
+<body>
+
+<!-- Site header: the script fills this with the main navigation -->
+<header id="navbar"></header>
+
+<!-- ================= PAGE: HOME ================= -->
+<main hidden data-page="home" tabindex="-1">
+  <section class="hero" aria-labelledby="homeTitle">
+    <div>
+      <h1 id="homeTitle">A room near LPU, found in minutes.</h1>
+      <p class="hero-lead muted">Search PGs, flats, hostels and rooms near Law Gate, Chaheru and the highway. Landlords list for free and admins keep every listing checked.</p>
+      <form class="hero-search" id="homeSearch" role="search">
+        <label for="homeQ" class="visually-hidden">Search listings</label>
+        <input id="homeQ" type="search" placeholder="Try Law Gate or Girls PG">
+        <button class="btn" type="submit">Search</button>
+      </form>
+    </div>
+    <dl class="stat-grid" id="homeStats" aria-label="UniNest in numbers"></dl>
+  </section>
+
+  <section aria-labelledby="newestTitle">
+    <h2 id="newestTitle" class="section-heading">Newly added</h2>
+    <ul class="listing-grid" id="featuredGrid"></ul>
+    <p class="see-all"><a href="#/listings">See all listings</a></p>
+  </section>
+
+  <!-- FEATURE 5: WORKFLOW (shown as steps) | OWNER: Student C -->
+  <section class="section-gap" aria-labelledby="howTitle">
+    <h2 id="howTitle" class="section-heading">How it works</h2>
+    <ol class="steps">
+      <li><h3>Landlord lists</h3><p class="muted">Adds a property. It starts as Pending.</p></li>
+      <li><h3>Admin approves</h3><p class="muted">The listing becomes visible to students.</p></li>
+      <li><h3>Student inquires</h3><p class="muted">Sends a message and a visit date.</p></li>
+      <li><h3>Landlord replies</h3><p class="muted">Accepts or rejects. The student sees the result.</p></li>
+    </ol>
+  </section>
+</main>
+
+<!-- ================= PAGE: LISTINGS ================= -->
+<main hidden data-page="listings" tabindex="-1">
+  <header class="page-head">
+    <h1>Find your place near LPU</h1>
+    <p class="muted">PGs, flats, hostels and rooms listed by local landlords.</p>
+  </header>
+  <div class="listing-layout">
+    <!-- FEATURE 4: SEARCH & FILTER | OWNER: Student B -->
+    <aside class="card filters" aria-labelledby="filterTitle">
+      <h2 id="filterTitle">Filters</h2>
+      <form id="filterForm" novalidate>
+        <div class="form-group"><label for="fText">Search</label><input id="fText" type="search" placeholder="Title or area"></div>
+        <div class="form-group"><label for="fType">Type</label>
+          <select id="fType"><option>All</option><option>PG</option><option>Flat</option><option>Hostel</option><option>Room</option></select></div>
+        <div class="form-group"><label for="fLocation">Location</label><select id="fLocation"><option>All</option></select></div>
+        <div class="form-group"><label for="fGender">Gender preference</label>
+          <select id="fGender"><option>All</option><option>Male</option><option>Female</option></select></div>
+        <fieldset class="form-group">
+          <legend>Rent per month (₹)</legend>
+          <div class="range-row">
+            <input id="fMin" type="number" min="0" placeholder="Min" aria-label="Minimum rent">
+            <input id="fMax" type="number" min="0" placeholder="Max" aria-label="Maximum rent">
+          </div>
+          <p class="error-msg" id="rangeError" aria-live="polite"></p>
+        </fieldset>
+        <fieldset class="form-group"><legend>Amenities</legend><div class="check-row" id="fAmenities"></div></fieldset>
+        <div class="form-group"><label for="fStatus">Availability</label>
+          <select id="fStatus"><option value="All">All</option><option value="Approved">Available</option><option value="Booked">Booked</option><option value="Rented">Rented</option></select></div>
+        <div class="form-group"><label for="fSort">Sort by</label>
+          <select id="fSort"><option value="newest">Newest first</option><option value="low">Rent: low to high</option><option value="high">Rent: high to low</option><option value="near">Nearest to LPU</option></select></div>
+        <button class="btn btn-outline btn-block" id="resetBtn" type="button">Reset filters</button>
+      </form>
+    </aside>
+    <section aria-labelledby="resultsTitle">
+      <h2 id="resultsTitle" class="visually-hidden">Listings</h2>
+      <div class="results-bar"><p class="result-count" id="resultCount" role="status" aria-live="polite"></p></div>
+      <ul class="listing-grid" id="listingGrid"></ul>
+    </section>
+  </div>
+</main>
+
+<!-- ================= PAGE: LISTING-DETAILS ================= -->
+<main hidden data-page="listing-details" tabindex="-1">
+  <nav class="back-link" aria-label="Back to listings"><a href="#/listings">&larr; Back to listings</a></nav>
+  <div id="detailBox" class="details-layout">
+    <!-- FEATURE 3 (READ) + FEATURE 6 (status badge) | OWNER: Student B -->
+    <article class="card">
+      <div class="details-hero" id="dHero" aria-hidden="true"></div>
+      <header class="details-head">
+        <h1 id="dTitle"></h1>
+        <span id="dBadge"></span>
+      </header>
+      <p class="price details-price" id="dPrice"></p>
+      <dl class="fact-list">
+        <div><dt>Type</dt><dd id="dType"></dd></div>
+        <div><dt>Location</dt><dd id="dLocation"></dd></div>
+        <div><dt>Distance</dt><dd id="dDistance"></dd></div>
+        <div><dt>Suitable for</dt><dd id="dGender"></dd></div>
+        <div><dt>Landlord</dt><dd id="dOwner"></dd></div>
+        <div><dt>Contact</dt><dd id="dContact"></dd></div>
+      </dl>
+      <section aria-labelledby="aboutTitle">
+        <h2 id="aboutTitle" class="section-title">About this place</h2>
+        <p class="details-description" id="dDesc"></p>
+      </section>
+      <section aria-labelledby="amenitiesTitle">
+        <h2 id="amenitiesTitle" class="section-title">Amenities</h2>
+        <ul class="chips details-chips" id="dAmenities"></ul>
+      </section>
+    </article>
+    <!-- FEATURE 5: INQUIRY / VISIT REQUEST | OWNER: Student C (added in Part 3) -->
+    <aside class="card" id="inquiryArea"><h2>Interested?</h2><p class="muted">Log in as a student to send an inquiry or request a visit.</p></aside>
+  </div>
+</main>
+
+<!-- ================= PAGE: LOGIN ================= -->
+<main hidden data-page="login" tabindex="-1">
+  <div class="auth-wrap">
+    <section class="auth-side" aria-labelledby="loginIntro">
+      <h1 id="loginIntro">Find a room near LPU, without the phone calls.</h1>
+      <p class="muted">Log in to save listings, send inquiries and track every reply in one place.</p>
+      <aside class="demo-box" aria-labelledby="demoTitle">
+        <h2 id="demoTitle" class="section-title">Demo accounts</h2>
+        <dl>
+          <dt>Admin</dt><dd><code>admin@lpu.in</code> / <code>Admin@123</code></dd>
+          <dt>Landlord</dt><dd><code>ramesh@gmail.com</code> / <code>Owner@123</code></dd>
+          <dt>Student</dt><dd><code>simran@gmail.com</code> / <code>Student@123</code></dd>
+        </dl>
+      </aside>
+    </section>
+
+    <!-- FEATURE 1: LOGIN | OWNER: Student A -->
+    <section class="card" aria-labelledby="loginHeading">
+      <h2 id="loginHeading">Log in</h2>
+      <form id="loginForm" novalidate>
+        <div class="form-group"><label for="loginEmail">Email</label>
+          <input type="email" id="loginEmail" autocomplete="username" required><p class="error-msg" aria-live="polite"></p></div>
+        <div class="form-group"><label for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" autocomplete="current-password" required><p class="error-msg" aria-live="polite"></p></div>
+        <p class="error-msg" id="formError" role="alert"></p>
+        <button class="btn btn-block" type="submit">Log in</button>
+      </form>
+      <p class="form-note auth-switch">New here? <a href="#/register">Create an account</a></p>
+    </section>
+  </div>
+</main>
+
+<!-- ================= PAGE: REGISTER ================= -->
+<main hidden data-page="register" tabindex="-1">
+  <div class="auth-wrap">
+    <section class="auth-side" aria-labelledby="registerIntro">
+      <h1 id="registerIntro">Create your UniNest account</h1>
+      <ul>
+        <li>Students: search PGs, flats, hostels and rooms near campus.</li>
+        <li>Landlords: list your property and manage inquiries.</li>
+      </ul>
+    </section>
+
+    <!-- FEATURE 1: REGISTRATION (+ FEATURE 7 VALIDATION) | OWNER: Student A -->
+    <section class="card" aria-labelledby="registerHeading">
+      <h2 id="registerHeading">Register</h2>
+      <form id="registerForm" novalidate>
+        <div class="form-group"><label for="regRole">I am a</label>
+          <select id="regRole"><option value="student">Student</option><option value="landlord">Landlord</option></select>
+          <p class="error-msg" aria-live="polite"></p></div>
+        <div class="form-group"><label for="regName">Full name</label>
+          <input type="text" id="regName" autocomplete="name" required><p class="error-msg" aria-live="polite"></p></div>
+        <div class="grid-2">
+          <div class="form-group"><label for="regEmail">Email</label>
+            <input type="email" id="regEmail" autocomplete="email" required><p class="error-msg" aria-live="polite"></p></div>
+          <div class="form-group"><label for="regPhone">Mobile number</label>
+            <input type="tel" id="regPhone" inputmode="numeric" maxlength="10" autocomplete="tel" required><p class="error-msg" aria-live="polite"></p></div>
+        </div>
+        <div class="form-group" id="regNoGroup"><label for="regNo">LPU registration number</label>
+          <input type="text" id="regNo" inputmode="numeric" maxlength="8"><p class="error-msg" aria-live="polite"></p></div>
+        <div class="grid-2">
+          <div class="form-group"><label for="regPassword">Password</label>
+            <input type="password" id="regPassword" autocomplete="new-password" required><p class="error-msg" aria-live="polite"></p></div>
+          <div class="form-group"><label for="regConfirm">Confirm password</label>
+            <input type="password" id="regConfirm" autocomplete="new-password" required><p class="error-msg" aria-live="polite"></p></div>
+        </div>
+        <button class="btn btn-block" type="submit">Create account</button>
+      </form>
+      <p class="form-note auth-switch">Already registered? <a href="#/login">Log in</a></p>
+    </section>
+  </div>
+</main>
+
+<!-- ================= PAGE: PROFILE ================= -->
+<main hidden data-page="profile" tabindex="-1">
+  <!-- FEATURE 2: PROFILE MANAGEMENT | OWNER: Student A -->
+  <h1 class="page-title">My profile</h1>
+  <div class="profile-layout">
+    <aside class="card profile-summary" aria-label="Profile summary">
+      <div id="avatarBox"></div>
+      <h2 id="sumName" class="section-title"></h2>
+      <p class="muted" id="sumEmail"></p>
+      <p class="profile-role"><span class="badge badge-sent" id="sumRole"></span></p>
+      <label class="btn btn-outline btn-sm btn-file" for="photoInput">Upload photo</label>
+      <input type="file" id="photoInput" accept="image/*" class="hidden">
+      <button class="btn btn-sm btn-outline" id="removePhoto" type="button">Remove</button>
+      <p class="form-note">Max 300 KB</p>
+    </aside>
+
+    <div class="profile-main">
+      <section class="card" aria-labelledby="editTitle">
+        <h2 id="editTitle">Edit details</h2>
+        <form id="profileForm" novalidate>
+          <div class="grid-2">
+            <div class="form-group"><label for="pName">Full name</label><input id="pName" type="text" autocomplete="name" required><p class="error-msg" aria-live="polite"></p></div>
+            <div class="form-group"><label for="pEmail">Email</label><input id="pEmail" type="email" autocomplete="email" required><p class="error-msg" aria-live="polite"></p></div>
+            <div class="form-group"><label for="pPhone">Mobile number</label><input id="pPhone" type="tel" maxlength="10" autocomplete="tel" required><p class="error-msg" aria-live="polite"></p></div>
+            <div class="form-group" id="regRow"><label for="pRegNo">LPU registration number</label><input id="pRegNo" type="text" maxlength="8"><p class="error-msg" aria-live="polite"></p></div>
+          </div>
+          <button class="btn" type="submit">Save changes</button>
+        </form>
+      </section>
+
+      <section class="card" aria-labelledby="passwordTitle">
+        <h2 id="passwordTitle">Change password</h2>
+        <form id="passForm" novalidate>
+          <div class="form-group"><label for="curPass">Current password</label><input id="curPass" type="password" autocomplete="current-password" required><p class="error-msg" aria-live="polite"></p></div>
+          <div class="grid-2">
+            <div class="form-group"><label for="newPass">New password</label><input id="newPass" type="password" autocomplete="new-password" required><p class="error-msg" aria-live="polite"></p></div>
+            <div class="form-group"><label for="confirmPass">Confirm new password</label><input id="confirmPass" type="password" autocomplete="new-password" required><p class="error-msg" aria-live="polite"></p></div>
+          </div>
+          <button class="btn" type="submit">Update password</button>
+        </form>
+      </section>
+    </div>
+  </div>
+</main>
+
+<!-- ================= PAGE: DASHBOARD ================= -->
+<main hidden data-page="dashboard" tabindex="-1">
+  <!-- FEATURE 9: DASHBOARD & REPORTING | OWNER: Student C -->
+  <header class="results-bar"><h1 id="dashTitle">Dashboard</h1><div id="dashTools"></div></header>
+  <dl class="stat-grid" id="statGrid" aria-label="Summary numbers"></dl>
+  <section class="chart-area" id="chartArea" aria-label="Charts and saved items"></section>
+</main>
+
+<!-- ================= PAGE: ADD-LISTING ================= -->
+<main hidden data-page="add-listing" tabindex="-1">
+  <!-- FEATURE 3: CRUD (Create / Update / Delete) | OWNER: Student B -->
+  <section class="card" aria-labelledby="formTitle">
+    <h1 id="formTitle">Add a new listing</h1>
+    <form id="listingForm" novalidate>
+      <div class="grid-2">
+        <div class="form-group"><label for="lTitle">Title</label><input id="lTitle" type="text" maxlength="60" required><p class="error-msg" aria-live="polite"></p></div>
+        <div class="form-group"><label for="lType">Type</label>
+          <select id="lType" required><option value="">Select type</option><option>PG</option><option>Flat</option><option>Hostel</option><option>Room</option></select><p class="error-msg" aria-live="polite"></p></div>
+        <div class="form-group"><label for="lRent">Rent per month (₹)</label><input id="lRent" type="number" min="1" required><p class="error-msg" aria-live="polite"></p></div>
+        <div class="form-group"><label for="lLocation">Location</label><select id="lLocation" required><option value="">Select area</option></select><p class="error-msg" aria-live="polite"></p></div>
+        <div class="form-group"><label for="lDistance">Distance from LPU (km)</label><input id="lDistance" type="number" min="0.1" step="0.1" required><p class="error-msg" aria-live="polite"></p></div>
+        <div class="form-group"><label for="lGender">Suitable for</label><select id="lGender"><option>Any</option><option>Male</option><option>Female</option></select><p class="error-msg" aria-live="polite"></p></div>
+        <div class="form-group"><label for="lImage">Icon</label><select id="lImage"></select><p class="error-msg" aria-live="polite"></p></div>
+        <div class="form-group"><label for="lContact">Contact number</label><input id="lContact" type="tel" maxlength="10" required><p class="error-msg" aria-live="polite"></p></div>
+      </div>
+      <fieldset class="form-group"><legend>Amenities</legend><div class="check-row" id="amenityBox"></div></fieldset>
+      <div class="form-group"><label for="lDesc">Description</label><textarea id="lDesc" rows="4" required></textarea><p class="error-msg" aria-live="polite"></p></div>
+      <button class="btn" type="submit" id="saveBtn">Submit for approval</button>
+      <a class="btn btn-outline" href="#/add-listing">Cancel</a>
+    </form>
+  </section>
+
+  <section class="card stacked-card table-card" aria-labelledby="myListingsTitle">
+    <h2 id="myListingsTitle">My listings</h2>
+    <div class="empty" id="myEmpty">You have not added any listings yet.</div>
+    <div class="table-wrap">
+      <table id="myTable">
+        <caption class="visually-hidden">Your listings and their approval status</caption>
+        <thead><tr><th scope="col">Title</th><th scope="col">Type</th><th scope="col">Rent</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead>
+        <tbody id="myListingsBody"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<!-- ================= PAGE: MY-INQUIRIES ================= -->
+<main hidden data-page="my-inquiries" tabindex="-1">
+  <!-- FEATURE 5 + 6: INQUIRY WORKFLOW AND STATUS TIMELINE | OWNER: Student C / B -->
+  <header class="results-bar">
+    <h1 id="pageTitle">My inquiries</h1>
+    <div class="filter-control">
+      <label for="iFilter" class="muted">Show</label>
+      <select id="iFilter"><option value="All">All</option></select>
+    </div>
+  </header>
+  <ul id="inquiryList" class="inquiry-list"></ul>
+</main>
+
+<!-- ================= PAGE: ADMIN ================= -->
+<main hidden data-page="admin" tabindex="-1">
+  <!-- FEATURE 8: ADMIN CONTROLS | OWNER: Student C -->
+  <h1 class="page-title">Admin controls</h1>
+  <div class="tab-bar">
+    <div class="tab-list" role="tablist" aria-label="Admin sections">
+      <button class="btn" data-tab="listings" role="tab" id="tab-listings" aria-controls="panel-listings" aria-selected="true" type="button">Listings</button>
+      <button class="btn btn-outline" data-tab="users" role="tab" id="tab-users" aria-controls="panel-users" aria-selected="false" type="button">Users</button>
+      <button class="btn btn-outline" data-tab="inquiries" role="tab" id="tab-inquiries" aria-controls="panel-inquiries" aria-selected="false" type="button">Inquiries</button>
+    </div>
+    <a class="btn btn-outline" href="#/dashboard">Reports</a>
+  </div>
+  <section class="card" aria-label="Admin data">
+    <div id="panel-listings" role="tabpanel" aria-labelledby="tab-listings"></div>
+    <div id="panel-users" role="tabpanel" aria-labelledby="tab-users" class="hidden"></div>
+    <div id="panel-inquiries" role="tabpanel" aria-labelledby="tab-inquiries" class="hidden"></div>
+  </section>
+</main>
+
+<footer><p>UniNest LPU | CSE326 CA3 project</p></footer>
+</body>
+</html>
